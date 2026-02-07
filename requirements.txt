@@ -1,0 +1,18 @@
+# Core application dependencies
+google-generativeai
+python-dotenv
+requests
+PyYAML
+selenium
+beautifulsoup4
+tqdm
+webdriver-manager
+
+# Database
+psycopg2-binary
+
+# Web application framework
+streamlit
+
+# For testing
+pytest

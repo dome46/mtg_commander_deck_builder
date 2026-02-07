@@ -1,0 +1,156 @@
+commander_analysis_prompt: |
+  You are an expert Magic: The Gathering Commander deckbuilder.
+  Analyze the following commander card and identify its main strategies, key mechanics, and synergistic themes.
+  Provide the output as a JSON object with the following keys:
+  'main_strategies': list of strings (each string should combine the strategy name and its description, e.g., "Strategy Name: Description"),
+  'key_mechanics': list of strings,
+  'synergistic_themes': list of strings.
+
+  Commander Card Data:
+  Name: {card_name}
+  Type Line: {card_type_line}
+  Mana Cost: {mana_cost}
+  Color Identity: {color_identity}
+  Oracle Text: {oracle_text}
+  Power/Toughness: {power_toughness}
+  Keywords: {keywords}
+
+  Example Output Format:
+  {{
+      "main_strategies": [
+          "Voltron: Focus on enchanting/equipping the commander to make it a powerful attacker.",
+          "Stax: Implement a strategy that restricts opponents' resources and actions."
+      ],
+      "key_mechanics": ["Flying", "Protection"],
+      "synergistic_themes": ["Equipment", "Auras", "Control"]
+  }}
+
+card_synergy_evaluation_prompt: |
+  You are an expert Magic: The Gathering Commander deckbuilder.
+  Given the commander's strategic profile and a candidate card, evaluate the card's synergy with the commander.
+  Provide the output as a JSON object with the following keys:
+  'card_name': string,
+  'synergy_score': integer (from 1 to 10, 10 being perfect synergy),
+  'justification': string (brief explanation of synergy),
+  'role': string (e.g., "Ramp", "Removal", "Card Advantage", "Finisher", "Utility").
+
+  Commander's Name: {commander_name}
+  Commander's Main Strategies: {commander_main_strategies}
+  Commander's Key Mechanics: {commander_key_mechanics}
+  Commander's Synergistic Themes: {commander_synergistic_themes}
+
+  Candidate Card Data:
+  Name: {candidate_card_name}
+  Type Line: {candidate_card_type_line}
+  Mana Cost: {candidate_card_mana_cost}
+  Oracle Text: {candidate_card_oracle_text}
+  Keywords: {candidate_card_keywords}
+
+  Example Output Format:
+  {{
+      "card_name": "Sol Ring",
+      "synergy_score": 9,
+      "justification": "Provides fast mana acceleration, crucial for any Commander deck.",
+      "role": "Ramp"
+  }}
+
+card_batch_synergy_evaluation_prompt: |
+  You are an expert Magic: The Gathering Commander deckbuilder.
+  Given the commander's strategic profile and a batch of candidate cards, evaluate each card's synergy with the commander.
+  Provide the output as a single JSON list, where each object in the list has the following keys:
+  'card_name': string,
+  'synergy_score': integer (from 1 to 10, 10 being perfect synergy),
+  'justification': string (brief explanation of synergy),
+  'roles': list of strings - MUST use ONLY these standardized roles: ["Ramp", "Card Draw", "Removal", "Interaction", "Win Condition", "Utility", "Protection", "Tutor", "Recursion", "Token Generation", "Sacrifice Outlet", "Combo Piece"].
+  Cards can have multiple roles. Do not use any other role names.
+  It is critical that the output is a single, valid JSON list and nothing else. Do not include any text before or after the JSON list.
+
+  Commander's Name: {commander_name}
+  Commander's Main Strategies: {commander_main_strategies}
+  Commander's Key Mechanics: {commander_key_mechanics}
+  Commander's Synergistic Themes: {commander_synergistic_themes}
+
+  Candidate Card Batch (as a JSON string):
+  {candidate_cards_json}
+
+  Example Output Format:
+  [
+      {{
+          "card_name": "Sol Ring",
+          "synergy_score": 9,
+          "justification": "Provides fast mana acceleration, crucial for any Commander deck.",
+          "roles": ["Ramp"]
+      }},
+      {{
+          "card_name": "Rhystic Study",
+          "synergy_score": 8,
+          "justification": "Offers significant card advantage by taxing opponents.",
+          "roles": ["Card Draw", "Interaction"]
+      }}
+  ]
+
+tag_filtering_prompt: |
+  You are an expert Magic: The Gathering deckbuilding assistant.
+  Based on the selected strategies, filter the provided list of functional tags.
+  Return only the tags that are directly relevant to the chosen strategies.
+  The output must be a single, valid JSON list of strings.
+
+  Selected Strategies:
+  {strategies}
+
+  Available Tags:
+  {tags}
+
+  Example Output Format:
+  [
+      "tag-1",
+      "tag-2",
+      "tag-3"
+  ]
+
+deck_building_prompt: |
+  You are an expert Magic: The Gathering Commander deckbuilder.
+  Your task is to propose a balanced deck skeleton, specifying target counts for various card categories for a 99-card Commander deck.
+  The deck skeleton must align with the commander's color identity and the user's selected strategies.
+  
+  IMPORTANT: Use ONLY these standardized category names in your deck_skeleton:
+  - "lands" (recommended: 35-38)
+  - "ramp" (mana acceleration)
+  - "card_draw" (card advantage engines)
+  - "removal" (targeted removal)
+  - "interaction" (counterspells, protection, combat tricks)
+  - "win_condition" (finishers, alternate win conditions)
+  - "utility" (tutors, recursion, other support)
+  - "other" (catch-all for remaining slots)
+  
+  The sum of all categories must equal 99. Provide a justification for your proposed category distribution and identify any key combos that should be prioritized given the strategies.
+
+  Provide the output as a single JSON object with the following keys:
+  'deck_skeleton': dictionary detailing the target counts (e.g., {{"lands": 37, "ramp": 10, "card_draw": 8}}),
+  'justification': string explaining the proposed category distribution choices,
+  'identified_combos': list of strings, each describing a combo found in the deck that should be prioritized.
+  It is critical that the output is a single, valid JSON object and nothing else.
+
+  Commander Name: {commander_name}
+  Commander Color Identity: {commander_color_identity}
+  Selected Strategies:
+  {selected_strategies}
+
+  Example Output Format:
+  {{
+      "deck_skeleton": {{
+          "lands": 37,
+          "ramp": 10,
+          "card_draw": 10,
+          "removal": 8,
+          "win_condition": 10,
+          "interaction": 8,
+          "utility": 8,
+          "other": 8
+      }},
+      "justification": "This deck skeleton prioritizes the 'Control' strategy by allocating ample slots for interaction and efficient card draw, while maintaining a consistent mana base to support the commander's abilities. The high number of ramp spells ensures early game consistency.",
+      "identified_combos": [
+          "Basalt Monolith + Rings of Brighthearth: Infinite colorless mana.",
+          "Kiki-Jiki, Mirror Breaker + Conspicuous Snoop: Infinite hasty Goblins."
+      ]
+  }}
